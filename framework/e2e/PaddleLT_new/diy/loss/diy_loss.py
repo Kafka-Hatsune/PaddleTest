@@ -23,9 +23,17 @@ def naive_loss_list(logit, loss_list):
 def mean_loss(logit):
     """base mean loss"""
     if isinstance(logit, (list, tuple)):
+        # Shape metadata can be a Python int in eager mode and a scalar
+        # Tensor in a static graph. It must not change the loss denominator.
+        floating = [
+            v for v in logit
+            if isinstance(v, paddle.Tensor)
+            and (v.is_floating_point() or v.is_complex())
+            and v.numel() > 0
+        ]
         tmp = 0.0
         count = 0
-        for l in logit:
+        for l in floating or logit:
             # NOTE(Aurelius84): Some Tensor calculated from paddle.nonzeros
             # and will return nothing in some cases. It will lead to
             # error when calculating mean.
