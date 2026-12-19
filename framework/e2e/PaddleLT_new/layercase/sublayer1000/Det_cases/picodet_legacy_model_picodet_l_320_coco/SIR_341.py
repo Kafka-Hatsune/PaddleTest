@@ -78,7 +78,12 @@ def create_numpy_inputs():
         np.random.random(size=[6, 4]).astype('float32'),
         np.random.random(size=[6, 4]).astype('float32'),
     )
-    return inputs
+    # Only the precision input generator changes. The forward is unchanged.
+    data = list(inputs)
+    for j in (0, 1):
+        a, b = data[j][..., :2], data[j][..., 2:]
+        data[j] = np.concatenate((np.minimum(a, b), np.maximum(a, b)), axis=-1)
+    return tuple(data)
 
 
 class TestLayer(unittest.TestCase):

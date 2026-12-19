@@ -145,7 +145,15 @@ def create_numpy_inputs():
         np.random.random(size=[1, 3024, 68]).astype('float32'),
         np.random.random(size=[3024, 2]).astype('float32'),
     )
-    return inputs
+    # Only the precision input generator changes. The forward is unchanged.
+    data = list(inputs)
+    for j in (1, 2):
+        a, b = data[j][..., :2], data[j][..., 2:]
+        data[j] = np.concatenate((np.minimum(a, b), np.maximum(a, b)), axis=-1)
+    # One device. Use the normalizer computed from the assigned scores.
+    n = max(1., data[3].sum(dtype=np.float64))
+    data[4] = np.full_like(data[4], n)
+    return tuple(data)
 
 
 class TestLayer(unittest.TestCase):
