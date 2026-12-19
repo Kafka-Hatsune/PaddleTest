@@ -26,7 +26,7 @@ def create_tensor_inputs():
     """
     paddle tensor
     """
-    inputs = (paddle.to_tensor([10000.0, 1e-07, 'nan', 1.0, 3.0, 0.0], dtype='float32', stop_gradient=False), paddle.to_tensor([10000.01, 1e-06, 'nan', 'nan', 3.0, 'nan'], dtype='float32', stop_gradient=False), )
+    inputs = (paddle.to_tensor([10000.0, 1e-07, float('nan'), 1.0, 3.0, 0.0], dtype='float32', stop_gradient=False), paddle.to_tensor([10000.01, 1e-06, float('nan'), float('nan'), 3.0, float('nan')], dtype='float32', stop_gradient=False), )
     return inputs
 
 

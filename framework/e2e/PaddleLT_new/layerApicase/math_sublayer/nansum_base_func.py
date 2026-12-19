@@ -33,7 +33,7 @@ def create_tensor_inputs():
     """
     paddle tensor
     """
-    inputs = (paddle.to_tensor([[-1.0, 2.0, 'nan'], [-3.0, 'nan', '-nan'], [2.4, 0.0, 1.1]], dtype='float32', stop_gradient=False), )
+    inputs = (paddle.to_tensor([[-1.0, 2.0, float('nan')], [-3.0, float('nan'), float('-nan')], [2.4, 0.0, 1.1]], dtype='float32', stop_gradient=False), )
     return inputs
 
 
