@@ -43,11 +43,9 @@ def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1
         raise Exception("expect is exception !!!")
 
     if expect is None or result is None:
-        if expect is None:
-            Logger("PLT_compare").get_log().info(f"{exp_name} 结果为None, 所以跳过 {exp_name} 和 {res_name} 精度对比")
-        if result is None:
-            Logger("PLT_compare").get_log().info(f"{res_name} 结果为None, 所以跳过 {exp_name} 和 {res_name} 精度对比")
-        pass
+        if (expect is None) != (result is None):
+            exc_dict[res_name] = f"Only one of {res_name} and {exp_name} is None"
+            logger.warning(exc_dict[res_name])
     elif isinstance(expect, eval("paddle.Tensor")) or isinstance(expect, np.ndarray):
         if isinstance(result, eval("paddle.Tensor")):
             result = result.numpy()
