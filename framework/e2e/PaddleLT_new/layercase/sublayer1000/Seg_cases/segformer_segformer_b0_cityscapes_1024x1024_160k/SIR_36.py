@@ -72,9 +72,9 @@ class LayerCase(paddle.nn.Layer):
 def create_tensor_inputs():
     inputs = (
         paddle.rand(shape=[1, 4096, 160], dtype=paddle.float32),
-        paddle.randint(low=0, high=10, shape=[1], dtype=paddle.int32),
-        paddle.randint(low=0, high=10, shape=[1], dtype=paddle.int32),
-        paddle.randint(low=0, high=10, shape=[1], dtype=paddle.int32),
+        paddle.to_tensor(8, dtype=paddle.int32),
+        paddle.to_tensor(16, dtype=paddle.int32),
+        paddle.to_tensor(32, dtype=paddle.int32),
     )
     return inputs
 
