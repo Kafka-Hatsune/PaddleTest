@@ -88,12 +88,13 @@ class LayerEvalBM(object):
         total_time_list = []
         # 预热
         timeit.timeit(lambda: _perf(self.data), number=10)
+        paddle.device.synchronize()  # drain warm-up before timing
         # timeit.timeit(lambda: _perf(self.data), number=int(self.perf_repeat * self.timeit_num * 0.2))
         for i in range(self.perf_repeat):
             start_time = time.time()
             for _ in range(self.timeit_num):
                 _perf(self.data)
-            paddle.core._cuda_synchronize(paddle.CUDAPlace(0))
+            paddle.device.synchronize()
             end_time = time.time()
             total_time = end_time - start_time
             total_time_list.append(total_time)
@@ -125,12 +126,13 @@ class LayerEvalBM(object):
         total_time_list = []
         # 预热
         timeit.timeit(lambda: _perf(self.data), number=10)
+        paddle.device.synchronize()  # drain warm-up before timing
         # timeit.timeit(lambda: _perf(self.data), number=int(self.perf_repeat * self.timeit_num * 0.2))
         for i in range(self.perf_repeat):
             start_time = time.time()
             for _ in range(self.timeit_num):
                 _perf(self.data)
-            paddle.core._cuda_synchronize(paddle.CUDAPlace(0))
+            paddle.device.synchronize()
             end_time = time.time()
             total_time = end_time - start_time
             total_time_list.append(total_time)
@@ -162,12 +164,13 @@ class LayerEvalBM(object):
         total_time_list = []
         # 预热
         timeit.timeit(lambda: _perf(self.data), number=10)
+        paddle.device.synchronize()  # drain warm-up before timing
         # timeit.timeit(lambda: _perf(self.data), number=int(self.perf_repeat * self.timeit_num * 0.2))
         for i in range(perf_repeat):
             start_time = time.time()
             for _ in range(self.timeit_num):
                 _perf(self.data)
-            paddle.core._cuda_synchronize(paddle.CUDAPlace(0))
+            paddle.device.synchronize()
             end_time = time.time()
             total_time = end_time - start_time
             total_time_list.append(total_time)
