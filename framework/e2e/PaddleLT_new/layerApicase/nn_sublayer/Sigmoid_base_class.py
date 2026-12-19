@@ -27,7 +27,7 @@ def create_tensor_inputs():
     """
     paddle tensor
     """
-    inputs = ()
+    inputs = (paddle.to_tensor([1.0, 2.0, 3.0, 4.0], dtype='float32', stop_gradient=False), )
     return inputs
 
 
