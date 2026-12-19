@@ -43,6 +43,13 @@ def create_numpy_inputs():
     """
     numpy array
     """
-    inputs = (-1 + (1 - -1) * np.random.random([2, 4, 40, 40]).astype('float32'), np.random.randint(0, 20, [2, 4, 40, 40]).astype('int32'), )
-    return inputs
+    # Use the same data for the pooling values and flattened, in-range indices.
+    raw = np.random.RandomState(33).randn(2, 4, 80, 80).astype('float32')
+    padded = np.pad(raw, ((0, 0), (0, 0), (0, 0), (0, 0)), constant_values=-np.inf)
+    windows = np.lib.stride_tricks.sliding_window_view(padded, (2, 2), axis=(2, 3))
+    cells = windows[:, :, ::2, ::2].reshape(2, 4, 40, 40, -1)
+    pos = cells.argmax(-1)
+    row = np.arange(40)[:, None] * 2 + pos // 2 - 0
+    col = np.arange(40)[None, :] * 2 + pos % 2 - 0
+    return cells.max(-1), (row * 80 + col).astype('int32')
 
