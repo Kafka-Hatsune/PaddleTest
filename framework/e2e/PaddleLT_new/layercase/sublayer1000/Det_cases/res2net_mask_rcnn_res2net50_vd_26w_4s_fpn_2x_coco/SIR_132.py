@@ -50,7 +50,7 @@ def create_inputspec():
 def create_tensor_inputs():
     inputs = (
         paddle.rand(shape=[6, 4], dtype=paddle.float32),
-        paddle.randint(low=0, high=10, shape=[1], dtype=paddle.int32),
+        paddle.to_tensor([6], dtype=paddle.int32),
         paddle.rand(shape=[1, 256, 160, 240], dtype=paddle.float32),
         paddle.rand(shape=[1, 256, 80, 120], dtype=paddle.float32),
         paddle.rand(shape=[1, 256, 40, 60], dtype=paddle.float32),
