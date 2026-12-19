@@ -44,7 +44,8 @@ def create_numpy_inputs():
         np.random.random(size=[3800]).astype('float32'),
         np.random.randint(low=0, high=10, size=[1], dtype='int64'),
     )
-    return inputs
+    values, weights, n = inputs
+    return values, weights, np.maximum(n, np.ones_like(n))
 
 
 class TestLayer(unittest.TestCase):
