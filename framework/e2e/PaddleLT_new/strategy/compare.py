@@ -26,7 +26,7 @@ if "torch" in os.environ.get("FRAMEWORK"):
     # framework = "torch"
 
 
-def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict={}):
+def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict=None):
     """
     比较函数
     :param result: 待测值
@@ -35,6 +35,8 @@ def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1
     :param rtol: 相对误差
     :return:
     """
+    if exc_dict is None:
+        exc_dict = {}
     if isinstance(result, str):
         raise Exception("result is exception !!!")
     if isinstance(expect, str):
