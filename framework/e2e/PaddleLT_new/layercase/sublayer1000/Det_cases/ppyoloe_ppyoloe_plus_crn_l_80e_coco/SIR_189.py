@@ -124,7 +124,7 @@ def create_inputspec():
 
 def create_tensor_inputs():
     inputs = (
-        paddle.rand(shape=[1, 4116], dtype=paddle.bool),
+        paddle.rand(shape=[1, 4116], dtype=paddle.float32) < 0.5,
         paddle.rand(shape=[1, 4116, 4], dtype=paddle.float32),
         paddle.rand(shape=[1, 4116, 4], dtype=paddle.float32),
         paddle.rand(shape=[1, 4116, 80], dtype=paddle.float32),
