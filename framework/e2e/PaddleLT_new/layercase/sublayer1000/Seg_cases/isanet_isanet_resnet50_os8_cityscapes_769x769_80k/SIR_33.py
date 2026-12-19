@@ -27,8 +27,8 @@ def create_tensor_inputs():
     inputs = (
         paddle.rand(shape=[64, 512, 13, 13], dtype=paddle.float32),
         paddle.to_tensor([4, 128], dtype=paddle.int32),
-        paddle.array(13, dtype=paddle.int32),
-        paddle.array(13, dtype=paddle.int32),
+        paddle.to_tensor(13, dtype=paddle.int32),
+        paddle.to_tensor(13, dtype=paddle.int32),
     )
     return inputs
 
