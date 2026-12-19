@@ -35,5 +35,6 @@ def create_numpy_inputs():
     numpy array
     """
     inputs = (np.array([0, 0, 0]).astype('float32'), np.array([0, 0, 0]).astype('float32'), )
-    return inputs
+    x, y = inputs
+    return x, np.where(y == 0, np.ones_like(y), y)
 

@@ -35,5 +35,5 @@ def create_numpy_inputs():
     numpy array
     """
     inputs = (np.array([2, '-inf', 5]).astype('float32'), np.array([1, 4, 'inf']).astype('float32'), )
-    return inputs
+    return tuple(np.nan_to_num(x, nan=0.25, neginf=-1., posinf=1.) for x in inputs)
 

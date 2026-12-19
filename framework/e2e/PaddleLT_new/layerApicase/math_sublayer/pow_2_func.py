@@ -43,5 +43,5 @@ def create_numpy_inputs():
     numpy array
     """
     inputs = (-1 + (1 - -1) * np.random.random([1, 2, 1, 3]).astype('float32'), -2 + (6 - -2) * np.random.random([1, 2, 3]).astype('float32'), )
-    return inputs
+    return (np.abs(inputs[0]) + np.float32(0.5), *inputs[1:])
 

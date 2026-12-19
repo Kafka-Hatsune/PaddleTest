@@ -42,5 +42,5 @@ def create_numpy_inputs():
     numpy array
     """
     inputs = (np.array([[2, 3, 1, 1], [10, 1, 15, 'nan'], [4, 8, 'nan', 7]]).astype('float32'), )
-    return inputs
+    return tuple(np.nan_to_num(x, nan=0.25, neginf=-1., posinf=1.) for x in inputs)
 

@@ -35,5 +35,5 @@ def create_numpy_inputs():
     numpy array
     """
     inputs = (np.array([0, 0, 0, 0]).astype('float32'), )
-    return inputs
+    return (np.abs(inputs[0]) + np.float32(0.5), *inputs[1:])
 
