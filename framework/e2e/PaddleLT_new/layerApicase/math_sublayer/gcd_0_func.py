@@ -26,7 +26,7 @@ def create_tensor_inputs():
     """
     paddle tensor
     """
-    inputs = (paddle.to_tensor(np.random.randint(-4, 14, [6, 1, 4, 5]).astype('int32'), dtype='int32', stop_gradient=False), paddle.to_tensor(np.random.randint(-21, 2, [2, 1, 5]).astype('int32'), dtype='int32', stop_gradient=False), )
+    inputs = (paddle.to_tensor(np.random.randint(-4, 14, [6, 1, 4, 5]).astype('int32'), dtype='int32', stop_gradient=True), paddle.to_tensor(np.random.randint(-21, 2, [2, 1, 5]).astype('int32'), dtype='int32', stop_gradient=True), )
     return inputs
 
 

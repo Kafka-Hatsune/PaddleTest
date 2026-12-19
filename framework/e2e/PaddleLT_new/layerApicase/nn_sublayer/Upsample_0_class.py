@@ -34,7 +34,7 @@ def create_tensor_inputs():
     """
     paddle tensor
     """
-    inputs = (paddle.to_tensor(np.random.randint(-1, 1, [2, 3, 5, 4]).astype('int64'), dtype='int64', stop_gradient=False), )
+    inputs = (paddle.to_tensor(np.random.randint(-1, 1, [2, 3, 5, 4]).astype('int64'), dtype='int64', stop_gradient=True), )
     return inputs
 
 
