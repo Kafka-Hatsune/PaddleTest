@@ -8,17 +8,6 @@ import os
 import shutil
 import numpy as np
 
-os.environ.setdefault("FLAGS_cinn_bucket_compile", "1")
-os.environ.setdefault("FLAGS_cinn_new_group_scheduler", "1")
-os.environ.setdefault("FLAGS_group_schedule_tiling_first", "1")
-os.environ.setdefault("FLAGS_enable_pir_api", "1")
-os.environ.setdefault("FLAGS_enable_pir_in_executor", "1")
-os.environ.setdefault("MIN_GRAPH_SIZE", "0")
-os.environ.setdefault("FLAGS_cinn_debug", "1")
-os.environ.setdefault("FLAGS_prim_forward_blacklist", "pd_op.dropout")
-
-import paddle
-
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PADDLELT_DIR = os.path.dirname(SCRIPT_DIR)
 
@@ -35,9 +24,25 @@ def main():
     parser.add_argument(
         "--save-cu",
         default="",
-        help="Optional path to concatenate generated MetaX CINN .cu sources",
+        help="Optional path to save generated CINN .cu kernel source",
     )
     args = parser.parse_args()
+
+    os.environ.setdefault("FLAGS_cinn_bucket_compile", "1")
+    os.environ.setdefault("FLAGS_cinn_new_group_scheduler", "1")
+    os.environ.setdefault("FLAGS_group_schedule_tiling_first", "1")
+    os.environ.setdefault("FLAGS_enable_pir_api", "1")
+    os.environ.setdefault("FLAGS_enable_pir_in_executor", "1")
+    os.environ.setdefault("MIN_GRAPH_SIZE", "0")
+    os.environ.setdefault("FLAGS_cinn_debug", "1")
+    os.environ.setdefault("FLAGS_prim_forward_blacklist", "pd_op.dropout")
+    if args.save_cu:
+        save_abs = os.path.abspath(args.save_cu)
+        if os.path.exists(save_abs):
+            os.remove(save_abs)
+        os.environ["FLAGS_cinn_source_code_save_path"] = save_abs
+
+    import paddle
 
     case_path = args.case if os.path.isabs(args.case) else os.path.join(PADDLELT_DIR, args.case)
     paddle.set_device(args.device)
@@ -59,21 +64,20 @@ def main():
     print(f"IR_PROBE_OK: case={args.case} input_spec={[list(s.shape) for s in in_spec]} out_shape={list(out.shape)}")
 
     if args.save_cu:
-        pid = os.getpid()
-        cu_files = sorted(glob.glob(f"/tmp/cinn_metax_{pid}_*.cu"))
-        if cu_files:
-            with open(args.save_cu, "w", encoding="utf-8") as fout:
-                for cf in cu_files:
-                    fout.write(f"// === {os.path.basename(cf)} ===\n")
-                    with open(cf, "r", encoding="utf-8", errors="replace") as fin:
-                        fout.write(fin.read())
-                    fout.write("\n")
-            print(f"SAVED_METAX_CU: {args.save_cu} (from {len(cu_files)} generated .cu files)")
-        elif os.environ.get("FLAGS_cinn_source_code_save_path") and os.path.exists(
-            os.environ["FLAGS_cinn_source_code_save_path"]
-        ):
-            shutil.copyfile(os.environ["FLAGS_cinn_source_code_save_path"], args.save_cu)
-            print(f"SAVED_CINN_CU: {args.save_cu}")
+        save_abs = os.path.abspath(args.save_cu)
+        if os.path.exists(save_abs) and os.path.getsize(save_abs) > 0:
+            print(f"SAVED_CINN_CU: {args.save_cu} ({os.path.getsize(save_abs)} bytes)")
+        else:
+            pid = os.getpid()
+            cu_files = sorted(glob.glob(f"/tmp/cinn_metax_{pid}_*.cu"))
+            if cu_files:
+                with open(save_abs, "w", encoding="utf-8") as fout:
+                    for cf in cu_files:
+                        fout.write(f"// === {os.path.basename(cf)} ===\n")
+                        with open(cf, "r", encoding="utf-8", errors="replace") as fin:
+                            fout.write(fin.read())
+                        fout.write("\n")
+                print(f"SAVED_METAX_CU: {args.save_cu} (from {len(cu_files)} files)")
 
 
 if __name__ == "__main__":
