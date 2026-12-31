@@ -91,7 +91,9 @@ def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1
                 )
         else:
             for k, v in expect.items():
-                if k in result:
+                if k == "data_grad" and k in result:
+                    _compare_data_grad(result[k], v, res_name, exp_name, logger, delta, rtol, exc_dict, base_compare)
+                elif k in result:
                     base_compare(
                         result=result[k],
                         expect=expect[k],
@@ -242,7 +244,9 @@ def torch_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=
                 )
         else:
             for k, v in expect.items():
-                if k in result:
+                if k == "data_grad" and k in result:
+                    _compare_data_grad(result[k], v, res_name, exp_name, logger, delta, rtol, exc_dict, torch_compare)
+                elif k in result:
                     torch_compare(
                         result=result[k],
                         expect=expect[k],
@@ -287,6 +291,31 @@ def torch_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=
         raise Exception("expect is unknown data struction in compare_tool!!!")
 
     return exc_dict
+
+
+def _compare_data_grad(result, expect, res_name, exp_name, logger, delta, rtol, exc_dict, compare):
+    """按输入顺序比较梯度，区分未生成梯度和梯度值为零。"""
+
+    def compare_grad(res_grad, exp_grad, res_path, exp_path):
+        if res_grad is None and exp_grad is None:
+            return
+        if res_grad is None or exp_grad is None:
+            missing, present = (res_path, exp_path) if res_grad is None else (exp_path, res_path)
+            exc_dict[res_path] = f"{missing} 为 None，但 {present} 有梯度"
+            logger.warning(exc_dict[res_path])
+            return
+        compare(res_grad, exp_grad, res_path, exp_path, logger, delta=delta, rtol=rtol, exc_dict=exc_dict)
+
+    res_name = f"{res_name}[data_grad]"
+    exp_name = f"{exp_name}[data_grad]"
+    if isinstance(result, (list, tuple)) and isinstance(expect, (list, tuple)):
+        if len(result) != len(expect):
+            exc_dict[res_name] = f"{res_name} 和 {exp_name} 的梯度数量不一致，分别为 {len(result)} 和 {len(expect)}"
+            logger.warning(exc_dict[res_name])
+        for i, (res_grad, exp_grad) in enumerate(zip(result, expect)):
+            compare_grad(res_grad, exp_grad, f"{res_name}[{i}]", f"{exp_name}[{i}]")
+    else:
+        compare_grad(result, expect, res_name, exp_name)
 
 
 def perf_compare_legacy(baseline, latest):
