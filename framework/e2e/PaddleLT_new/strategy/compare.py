@@ -26,15 +26,19 @@ if "torch" in os.environ.get("FRAMEWORK"):
     # framework = "torch"
 
 
-def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict={}):
+def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict=None):
     """
     比较函数
     :param result: 待测值
     :param expect: 基线值
     :param delta: 误差值
     :param rtol: 相对误差
-    :return:
+    :param exc_dict: 收集比较异常的字典，未传入时为本次比较创建新字典
+    :return: 按结果路径记录的异常字典
     """
+    if exc_dict is None:
+        exc_dict = {}
+
     if isinstance(result, str):
         raise Exception("result is exception !!!")
     if isinstance(expect, str):
@@ -138,14 +142,15 @@ def base_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1
     return exc_dict
 
 
-def infer_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict={}):
+def infer_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict=None):
     """
     比较函数
     :param result: 待测值
     :param expect: 基线值
     :param delta: 误差值
     :param rtol: 相对误差
-    :return:
+    :param exc_dict: 收集比较异常的字典，未传入时为本次比较创建新字典
+    :return: 按结果路径记录的异常字典
     """
     # 去除反向结果的数据
     forward_handled_result = {"logit": []}
@@ -162,7 +167,7 @@ def infer_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=
             if not isinstance(item, (int, bool, float)):
                 forward_handled_result["logit"].append(item)
 
-    exc_dict = base_compare(
+    return base_compare(
         result=forward_handled_result,
         expect=forward_handled_expect,
         res_name=res_name,
@@ -172,18 +177,21 @@ def infer_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=
         rtol=rtol,
         exc_dict=exc_dict,
     )
-    return exc_dict
 
 
-def torch_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict={}):
+def torch_compare(result, expect, res_name, exp_name, logger, delta=1e-10, rtol=1e-10, exc_dict=None):
     """
     比较函数
     :param result: 待测值
     :param expect: 基线值
     :param delta: 误差值
     :param rtol: 相对误差
-    :return:
+    :param exc_dict: 收集比较异常的字典，未传入时为本次比较创建新字典
+    :return: 按结果路径记录的异常字典
     """
+    if exc_dict is None:
+        exc_dict = {}
+
     if isinstance(result, str):
         raise Exception("result is exception !!!")
     if isinstance(expect, str):
